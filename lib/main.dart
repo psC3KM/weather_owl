@@ -35,12 +35,14 @@ class _MyHomePageState extends State<MyHomePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Padding(
-        padding: EdgeInsets.all(24),
-        child: Column(
-        mainAxisAlignment: .spaceEvenly,
-        crossAxisAlignment: .center,
-        children: [
+      body: SafeArea(
+        child: Padding(
+          padding: EdgeInsets.all(24),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisAlignment: .start,
+              crossAxisAlignment: .center,
+              children: [
 
 Row(
   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -129,6 +131,7 @@ Row(
           ),
           GridView.count(
             crossAxisCount: 2,
+            childAspectRatio: 1.3,
             shrinkWrap: true,
             physics: NeverScrollableScrollPhysics(),
             mainAxisSpacing: 12,
@@ -279,9 +282,64 @@ Row(
               ),
             ],
           ),
-        ],
+
+              SizedBox(height: 16),
+
+              // Блок «Качество воздуха»
+              Container(
+                width: double.infinity,
+                padding: EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Color(0xFFE8E5D8),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.eco_outlined,
+                      color: Color(0xFF82977C),
+                      size: 28,
+                    ),
+                    SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Качество воздуха',
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: Color(0xFF737C73),
+                            ),
+                          ),
+                          SizedBox(height: 4),
+                          Text(
+                            'Хорошее',
+                            style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFF343A35),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Text(
+                      'AQI 32',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF343A35),
+                      ),
+                    ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
-    ),
-  );
+    );
+    }
   }
-}
