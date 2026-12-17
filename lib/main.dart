@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'services/weather_service.dart';
 
 void main() {
   runApp(const MyApp());
@@ -31,6 +32,14 @@ class MyHomePage extends StatefulWidget {
 }
 
 class _MyHomePageState extends State<MyHomePage> {
+
+  @override
+  void initState() {
+    super.initState();
+
+    // Запускаем получение погоды.
+    WeatherService().getWeather();  
+  }
 
   @override
   Widget build(BuildContext context) {
