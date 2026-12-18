@@ -1,4 +1,3 @@
-
 import 'package:material_ui/material_ui.dart';
 
 import 'models/weather.dart';
@@ -122,9 +121,11 @@ class _MyHomePageState extends State<MyHomePage> {
                               color: Color(0xFF343A35),
                             ),
                           ),
-                          const Text(
-                            'Переменная облачность',
-                            style: TextStyle(
+                          Text(
+                            weather == null
+                                ? 'Загрузка погоды...'
+                                : weather!.description,
+                            style: const TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.w500,
                               color: Color(0xFF343A35),
@@ -133,11 +134,7 @@ class _MyHomePageState extends State<MyHomePage> {
                         ],
                       ),
                     ),
-                    const Icon(
-                      Icons.cloud,
-                      size: 64,
-                      color: Color(0xFF82977C),
-                    ),
+                    const Icon(Icons.cloud, size: 64, color: Color(0xFF82977C)),
                   ],
                 ),
 
@@ -231,9 +228,7 @@ class _MyHomePageState extends State<MyHomePage> {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            weather == null
-                                ? '--%'
-                                : '${weather!.humidity}%',
+                            weather == null ? '--%' : '${weather!.humidity}%',
                             style: const TextStyle(
                               fontSize: 22,
                               fontWeight: FontWeight.w600,
@@ -251,10 +246,7 @@ class _MyHomePageState extends State<MyHomePage> {
                 // Источник погодных данных.
                 const Text(
                   'Источник данных: Open-Meteo',
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: Color(0xFF858A80),
-                  ),
+                  style: TextStyle(fontSize: 13, color: Color(0xFF858A80)),
                   textAlign: TextAlign.center,
                 ),
               ],
