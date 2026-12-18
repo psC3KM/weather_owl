@@ -37,6 +37,9 @@ class MyHomePage extends StatefulWidget {
 class _MyHomePageState extends State<MyHomePage> {
   Weather? weather;
 
+  // Показывает, выполняется ли загрузка погоды.
+  bool isLoading = false;
+
   @override
   void initState() {
     super.initState();
@@ -44,17 +47,84 @@ class _MyHomePageState extends State<MyHomePage> {
     loadWeather();
   }
 
+  // Показываем уведомление в верхней части экрана.
+  void showNotification(String message, {required bool isSuccess}) {
+    final messenger = ScaffoldMessenger.of(context);
+
+    // Убираем предыдущее уведомление, если оно есть.
+    messenger.hideCurrentMaterialBanner();
+
+    messenger.showMaterialBanner(
+      MaterialBanner(
+        content: Row(
+          children: [
+            Icon(
+              isSuccess ? Icons.check_circle : Icons.cancel,
+              color: isSuccess
+                  ? const Color(0xFF55845A)
+                  : const Color(0xFFC45B55),
+            ),
+            const SizedBox(width: 10),
+            Expanded(child: Text(message)),
+          ],
+        ),
+        backgroundColor: const Color(0xFFE8E5D8),
+        actions: [
+          TextButton(
+            onPressed: messenger.hideCurrentMaterialBanner,
+            child: const Text('Закрыть'),
+          ),
+        ],
+      ),
+    );
+
+    // Автоматически скрываем уведомление через 2 секунды.
+    Future.delayed(const Duration(seconds: 2), () {
+      if (mounted) {
+        messenger.hideCurrentMaterialBanner();
+      }
+    });
+  }
+
   // Загружаем погоду.
-  Future<void> loadWeather() async {
-    print('Начинаем загрузку погоды');
-
-    final result = await WeatherService().getWeather();
-
-    print('Погода получена');
+  Future<void> loadWeather({bool showSuccessMessage = false}) async {
+    // Не допускаем повторную загрузку.
+    if (isLoading) return;
 
     setState(() {
-      weather = result;
+      isLoading = true;
     });
+
+    try {
+      print('Начинаем загрузку погоды');
+
+      final result = await WeatherService().getWeather();
+
+      print('Погода получена');
+
+      if (!mounted) return;
+
+      setState(() {
+        weather = result;
+      });
+
+      // Сообщение об успешном обновлении.
+      if (showSuccessMessage) {
+        showNotification('Погода обновлена', isSuccess: true);
+      }
+    } catch (error) {
+      if (!mounted) return;
+
+      showNotification('Не удалось обновить погоду', isSuccess: false);
+
+      print('Ошибка загрузки погоды: $error');
+    } finally {
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+        });
+      }
+    }
   }
 
   @override
@@ -93,10 +163,25 @@ class _MyHomePageState extends State<MyHomePage> {
                         ),
                       ],
                     ),
-                    const Icon(
-                      Icons.location_on_outlined,
-                      color: Color(0xFF737C73),
-                      size: 26,
+                    IconButton(
+                      onPressed: isLoading
+                          ? null
+                          : () => loadWeather(showSuccessMessage: true),
+                      icon: isLoading
+                          ? const SizedBox(
+                              width: 22,
+                              height: 22,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Color(0xFF82977C),
+                              ),
+                            )
+                          : const Icon(
+                              Icons.refresh,
+                              color: Color(0xFF737C73),
+                              size: 26,
+                            ),
+                      tooltip: 'Обновить погоду',
                     ),
                   ],
                 ),
