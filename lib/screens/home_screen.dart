@@ -227,93 +227,149 @@ class _HomeScreenState extends State<HomeScreen> {
                   crossAxisSpacing: 12,
                   children: [
                     // Карточка «Ветер».
-                    Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFE8E5D8),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Icon(
-                            Icons.air,
-                            color: Color(0xFF82977C),
-                            size: 24,
-                          ),
-                          const SizedBox(height: 12),
-                          const Text(
-                            'Ветер',
-                            style: TextStyle(
-                              fontSize: 15,
-                              color: Color(0xFF737C73),
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            weather == null
-                                ? '-- км/ч'
-                                : '${weather!.windSpeed.round()} км/ч',
-                            style: const TextStyle(
-                              fontSize: 22,
-                              fontWeight: FontWeight.w600,
-                              color: Color(0xFF343A35),
-                            ),
-                          ),
-                        ],
-                      ),
+                    _buildWeatherCard(
+                      icon: Icons.air,
+                      title: 'Ветер',
+                      value: weather == null
+                          ? '-- км/ч'
+                          : '${weather!.windSpeed.round()} км/ч',
                     ),
 
                     // Карточка «Влажность».
-                    Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFE8E5D8),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Icon(
-                            Icons.water_drop_outlined,
-                            color: Color(0xFF82977C),
-                            size: 24,
-                          ),
-                          const SizedBox(height: 12),
-                          const Text(
-                            'Влажность',
-                            style: TextStyle(
-                              fontSize: 15,
-                              color: Color(0xFF737C73),
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            weather == null ? '--%' : '${weather!.humidity}%',
-                            style: const TextStyle(
-                              fontSize: 22,
-                              fontWeight: FontWeight.w600,
-                              color: Color(0xFF343A35),
-                            ),
-                          ),
-                        ],
-                      ),
+                    _buildWeatherCard(
+                      icon: Icons.water_drop_outlined,
+                      title: 'Влажность',
+                      value: weather == null ? '--%' : '${weather!.humidity}%',
+                    ),
+
+                    // Карточка «УФ-индекс».
+                    _buildWeatherCard(
+                      icon: Icons.wb_sunny_outlined,
+                      title: 'УФ-индекс',
+                      value: weather == null
+                          ? '--'
+                          : '${weather!.uvIndex.round()} · ${weather!.uvDescription}',
+                    ),
+
+                    // Карточка «Осадки».
+                    _buildWeatherCard(
+                      icon: Icons.umbrella_outlined,
+                      title: 'Осадки',
+                      value: weather == null
+                          ? '--%'
+                          : '${weather!.precipitationProbability}%',
                     ),
                   ],
                 ),
 
+                const SizedBox(height: 16),
+
+                // Качество воздуха.
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFE8E5D8),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.air, color: Color(0xFF82977C), size: 28),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'Качество воздуха',
+                              style: TextStyle(
+                                fontSize: 15,
+                                color: Color(0xFF737C73),
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              weather?.airQualityDescription ?? 'Нет данных',
+                              style: const TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.w600,
+                                color: Color(0xFF343A35),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Text(
+                        weather?.airQualityIndex == null
+                            ? '--'
+                            : 'AQI ${weather!.airQualityIndex!.round()}',
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFF343A35),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
                 const SizedBox(height: 28),
 
-                // Источник погодных данных.
-                const Text(
-                  'Источник данных: Open-Meteo',
-                  style: TextStyle(fontSize: 13, color: Color(0xFF858A80)),
-                  textAlign: TextAlign.center,
+                // Источники погодных данных.
+                const Column(
+                  children: [
+                    Text(
+                      'Источник данных о погоде: Open-Meteo',
+                      style: TextStyle(fontSize: 13, color: Color(0xFF858A80)),
+                      textAlign: TextAlign.center,
+                    ),
+                    SizedBox(height: 4),
+                    Text(
+                      'Источник данных о качестве воздуха: CAMS ENSEMBLE',
+                      style: TextStyle(fontSize: 13, color: Color(0xFF858A80)),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
                 ),
               ],
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  // Создаём карточку погодного показателя.
+  Widget _buildWeatherCard({
+    required IconData icon,
+    required String title,
+    required String value,
+  }) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: const Color(0xFFE8E5D8),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, color: const Color(0xFF82977C), size: 24),
+          const SizedBox(height: 12),
+          Text(
+            title,
+            style: const TextStyle(fontSize: 15, color: Color(0xFF737C73)),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            value,
+            style: const TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.w600,
+              color: Color(0xFF343A35),
+            ),
+          ),
+        ],
       ),
     );
   }
